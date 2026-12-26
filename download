@@ -1,1 +1,27 @@
-3.13
+# Installed or built again on every computer
+node_modules
+.next
+frontend/out
+*.tsbuildinfo
+next-env.d.ts
+__pycache__
+.pytest_cache
+.venv
+
+# Private: accounts, passwords and keys
+backend/data
+.env
+.env.*
+
+# Vercel's own notes about this computer
+.vercel
+
+# Saved searches, except the ones for the two demo areas
+backend/cache/*
+!backend/cache/places_17.41000_78.64000_3700.json
+!backend/cache/places_17.45000_78.68000_3700.json
+!backend/cache/town_17.41_78.64.json
+!backend/cache/town_17.45_78.68.json
+
+BizRadar.zip
+.DS_Store
