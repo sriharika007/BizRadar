@@ -1,0 +1,569 @@
+@import "tailwindcss";
+
+/* Wider than tall: words and scene stand next to each other. See lib/three/street.ts. */
+/* A phone on its side. */
+@custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
+@custom-variant side (@media (min-aspect-ratio: 23/20));
+
+@theme {
+  --color-ink: #0b3b40;
+  --color-ink-deep: #072a2e;
+  --color-ground: #edf1ed;
+  --color-ground-deep: #d9e3de;
+  --color-paper: #fbfcfa;
+  /* Marigold is always "you": your shop, your pin, your numbers. */
+  --color-marigold: #f6ae2d;
+  --color-marigold-deep: #d98a00;
+  /* The only two other colours on a map or a chart. Checked for colour blindness together with marigold-deep. */
+  --color-rival: #c42b6e;
+  --color-demand: #0077b6;
+  --color-alert: #a33a14;
+  --color-muted: rgb(11 59 64 / 0.78);
+  --color-line: rgb(11 59 64 / 0.14);
+  --color-line-strong: rgb(11 59 64 / 0.5);
+  --color-on-dark: rgb(237 241 237 / 0.8);
+  --color-line-dark: rgb(237 241 237 / 0.18);
+
+  --font-sans: var(--font-anek), "Segoe UI", system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-drawer-in: drawer-in 440ms var(--ease-soft) both;
+  --animate-drawer-out: drawer-out 280ms cubic-bezier(0.5, 0, 0.9, 0.5) both;
+  --animate-sheet-in: sheet-in 420ms var(--ease-soft) both;
+  --animate-sheet-out: sheet-out 260ms cubic-bezier(0.5, 0, 0.9, 0.5) both;
+  --animate-shade-in: shade-in 320ms ease-out both;
+  --animate-shade-out: shade-out 280ms ease-in both;
+  @keyframes drawer-in {
+    from {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+  @keyframes drawer-out {
+    to {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
+  @keyframes shade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  --animate-open: open 340ms var(--ease-soft);
+  --animate-shut: shut 260ms ease-out both;
+  @keyframes open {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+  }
+  @keyframes shut {
+    from {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  --animate-arrive: arrive 380ms var(--ease-soft) both;
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+  }
+  --animate-sweep: sweep 5s linear infinite;
+  @keyframes sweep {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* A place lights up as the beam passes over it, once a turn. */
+  --animate-ping: echo 5s linear infinite;
+  @keyframes echo {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.75;
+    }
+    22%,
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    scroll-padding-top: var(--bar);
+    /* Opening a drawer hides the scrollbar. Keep its space, so the page stays put. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* The map and the 3D town fill the screen, so there is nothing to scroll. */
+  html:has([data-fills-screen]) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100svh;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-marigold);
+    color: var(--color-ink-deep);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+/*
+ * One family throughout. Headings use its width axis: wide when there is room
+ * to breathe, narrow when money is tight. See components/shared/squeeze.tsx.
+ */
+@utility heading-xl {
+  font-size: clamp(3rem, 8vw, 7.25rem);
+  font-weight: 640;
+  font-stretch: 96%;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+@utility heading-lg {
+  font-size: clamp(2.375rem, 5vw, 4.5rem);
+  font-weight: 620;
+  font-stretch: 94%;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+@utility heading-md {
+  font-size: clamp(1.75rem, 2.5vw, 2.375rem);
+  font-weight: 600;
+  font-stretch: 92%;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+@utility heading-sm {
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-stretch: 94%;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+@utility lede {
+  font-size: clamp(1.1875rem, 1.45vw, 1.4375rem);
+  line-height: 1.42;
+}
+@utility small {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+@utility tiny {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility bleed {
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+}
+:root {
+  --gutter: clamp(1.25rem, 3.4vw, 3.25rem);
+  /* The compact header, and the tabs at the bottom of a phone. */
+  --bar: 4rem;
+  --tabs: 4rem;
+}
+
+/* Bars take less of the little height there is. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  :root {
+    --bar: 3rem;
+    --tabs: 3rem;
+  }
+}
+@utility section-y {
+  padding-block: clamp(5rem, 10vw, 9rem);
+}
+
+/* An underline that draws in from the left. */
+@utility draw-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.45s var(--ease-soft);
+  &:hover,
+  &:focus-visible,
+  &[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+}
+@utility text-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  /* Under the words, however large the area to tap is. */
+  background-origin: content-box;
+  transition: background-size 0.45s var(--ease-soft);
+  &:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* What is missing is drawn as missing: a hatch, never a zero. */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(11 59 64 / 0.2) 0 1.5px,
+    transparent 1.5px 7px
+  );
+}
+
+/* Sliders */
+.slider {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(currentColor, currentColor) 0 / var(--fill) 100% no-repeat, var(--track, var(--color-line));
+  }
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(currentColor, currentColor) 0 / var(--fill) 100% no-repeat, var(--track, var(--color-line));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    background: var(--color-marigold);
+    transition: transform 0.25s var(--ease-soft);
+  }
+  &::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    background: var(--color-marigold);
+  }
+  &:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+  }
+}
+
+/* The beam of the radar: brightest at its leading edge. */
+.beam {
+  background: conic-gradient(from 0deg, transparent 0 74%, rgb(246 174 45 / 0.08) 78%, rgb(246 174 45 / 0.55) 100%);
+}
+
+/* Scroll reveals. Content is visible by default; JS adds .will-reveal. */
+.will-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+.will-reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease-soft) var(--reveal-delay, 0ms),
+    transform 0.9s var(--ease-soft) var(--reveal-delay, 0ms);
+}
+
+/*
+ * Loading screen: the logo rests large in the middle over a thin progress line,
+ * then glides to its place in the header while the page appears behind it.
+ * Everything that moves is a transform or an opacity, so it runs on the graphics
+ * card while the page is busy building.
+ */
+.loader {
+  --k: 1.5;
+  --landing: 2.5rem;
+  --glide: cubic-bezier(0.7, 0, 0.15, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  pointer-events: none;
+  @media (width >= 30rem) {
+    --k: 1.9;
+  }
+  @media (width >= 48rem) {
+    --k: 2.4;
+    --landing: 3rem;
+  }
+}
+.loader-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ground);
+  pointer-events: auto;
+  touch-action: none;
+  /* If no script ever arrives, the page opens by itself. */
+  animation: loader-fade-late 600ms ease-in-out 9s forwards;
+}
+/* As tall as the screen, so half of it is the way from the middle to the top. */
+.loader-lift {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(50% - var(--landing)));
+  animation: loader-home-late 820ms var(--glide) 9s forwards;
+}
+/* As wide as the header, so half of it is the way from the left to the middle. */
+.loader-slide {
+  height: calc(var(--landing) * 2);
+  transform: translateX(50%);
+  animation: loader-home-late 820ms var(--glide) 9s forwards;
+}
+/* Drawn at its large size and scaled down at the end, so it is sharp throughout. */
+.loader-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  font-size: calc(1.5rem * var(--k));
+  transform: translateX(-50%);
+  transform-origin: 0 50%;
+  animation: loader-shrink-late 820ms var(--glide) 9s forwards;
+}
+.loader-line {
+  position: absolute;
+  inset: calc(50% + 1.15em) 0 auto;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  i {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 420ms cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  /* Moves on by itself, so a slow line never looks stuck. */
+  .loader-creep {
+    animation: loader-creep 7s cubic-bezier(0.1, 0.6, 0.4, 1) 200ms both;
+  }
+}
+/* The header's own logo takes over once the large one has landed on it. */
+body:has(.loader) .header-logo {
+  opacity: 0;
+}
+.loader[data-done] {
+  .loader-veil {
+    pointer-events: none;
+    animation: loader-fade 520ms ease-in-out 480ms forwards;
+  }
+  .loader-line {
+    animation: loader-fade 180ms ease-out 100ms both;
+  }
+  .loader-lift,
+  .loader-slide {
+    animation: loader-home 820ms var(--glide) 160ms forwards;
+  }
+  .loader-logo {
+    animation: loader-shrink 820ms var(--glide) 160ms forwards;
+  }
+}
+@keyframes loader-creep {
+  to {
+    transform: translate3d(-40%, 0, 0);
+  }
+}
+/* Written twice under two names: a running animation does not restart under the same one. */
+@keyframes loader-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes loader-fade-late {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes loader-home {
+  to {
+    transform: none;
+  }
+}
+@keyframes loader-home-late {
+  to {
+    transform: none;
+  }
+}
+@keyframes loader-shrink {
+  to {
+    transform: scale(calc(1 / var(--k)));
+  }
+}
+@keyframes loader-shrink-late {
+  to {
+    transform: scale(calc(1 / var(--k)));
+  }
+}
+
+/* Page transitions (React ViewTransition). */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+::view-transition-old(.page-out) {
+  animation: vt-fade 160ms ease-in both reverse;
+}
+::view-transition-new(.page-in) {
+  animation:
+    vt-fade 320ms ease-out 100ms both,
+    vt-rise 520ms var(--ease-soft) 100ms both;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+  body:has(.loader) .header-logo {
+    opacity: 1;
+  }
+  .beam,
+  .echo {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The decision sheet on paper. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: white;
+    font-size: 10.5pt;
+  }
+  .no-print,
+  .site-header,
+  body > footer {
+    display: none !important;
+  }
+  #main {
+    padding: 0 !important;
+  }
+}
+
+/* The map library's own small print, in our type and size. */
+.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-scale {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+/* Above the card that covers the bottom of the map on a phone. */
+.maplibregl-ctrl-bottom-right {
+  bottom: calc(var(--covered, 0px) * 0.72);
+}
+/* On a phone the scale would cover the buttons beside it. */
+@media (max-width: 47.99rem) {
+  .maplibregl-ctrl-scale {
+    display: none;
+  }
+}
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.maplibregl-cooperative-gesture-screen {
+  background: rgb(7 42 46 / 0.55);
+  font-size: 1.125rem;
+}
